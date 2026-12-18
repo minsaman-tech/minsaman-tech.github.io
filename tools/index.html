@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>FINE LOG 블로거 툴킷 | 무료 줄바꿈·가독성 체크기 &amp; 황금키워드 포화도·제목 판독기</title>
+<meta name="description" content="네이버 블로그 본문을 붙여넣으면 글자수·모바일 15~20자 줄바꿈·키워드 밀도·AI 상투어를 실시간으로 점검합니다. 월간 검색량과 발행량으로 포화도 등급(S/A/B/C)을 계산하고, 블로그 제목을 100점 만점으로 채점하세요. 회원가입 없이 무료." />
+<meta name="theme-color" content="#0E2A21" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="FINE LOG 블로거 툴킷 | 무료 블로거 웹툴" />
+<meta property="og:description" content="줄바꿈·가독성 체크기 + 황금키워드 포화도·제목 판독기. 글 쓰기 전 3분, 무료로 점검하세요." />
+<meta property="og:url" content="https://minsaman-tech.github.io/tools/" />
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2A21'/%3E%3Ctext x='32' y='44' font-size='32' font-family='sans-serif' font-weight='700' fill='%23E5D2A6' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root{
+    --deep:#0E2A21;
+    --deep2:#184233;
+    --deep3:#0A211A;
+    --gold:#B8934A;
+    --gold-l:#E5D2A6;
+    --gold-soft:#F3EAD6;
+    --cream:#FBF8F1;
+    --mist:#F2F6F2;
+    --ink:#1A2A23;
+    --muted:#5C6B63;
+    --line:#E1E8E1;
+    --radius:16px;
+    --maxw:1040px;
+    --good:#1F7A52;
+    --good-bg:#E4F2EA;
+    --warn:#9A651B;
+    --warn-bg:#FAF0DE;
+    --bad:#A5402D;
+    --bad-bg:#FAE8E3;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    color:var(--ink);
+    background:#fff;
+    line-height:1.68;
+    font-size:16px;
+    letter-spacing:-0.01em;
+    word-break:keep-all;
+  }
+  h1,h2,h3,p{margin:0}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  .eyebrow{
+    display:inline-block;font-size:12px;font-weight:700;letter-spacing:.14em;
+    color:var(--gold);text-transform:uppercase;
+  }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px 22px;border-radius:999px;font-weight:700;font-size:15px;
+    border:0;cursor:pointer;transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    font-family:inherit;text-align:center;line-height:1.3;
+  }
+  .btn-primary{background:var(--gold);color:#14261F;box-shadow:0 8px 24px rgba(184,147,74,.28)}
+  .btn-primary:hover{background:#c9a25a;transform:translateY(-1px)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-ghost{background:transparent;color:#DCE7DE;border:1px solid rgba(229,210,166,.45)}
+  .btn-ghost:hover{border-color:var(--gold-l);color:#fff}
+  .btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;color:#fff;padding:26px 0 34px;
+    background:
+      radial-gradient(120% 100% at 88% 0%, rgba(184,147,74,.18) 0%, rgba(184,147,74,0) 58%),
+      linear-gradient(168deg,#0B241C 0%, #123528 58%, #17412F 100%);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size:100% 34px;opacity:.5;
+  }
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px;position:relative;z-index:2}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13.5px;letter-spacing:.12em;color:#DCE7DE}
+  .brand .dot{width:9px;height:9px;border-radius:3px;background:var(--gold);flex:0 0 9px}
+  .topbar .btn{padding:9px 16px;font-size:13px}
+  .hero h1{
+    position:relative;z-index:2;font-size:clamp(25px,4vw,36px);line-height:1.28;
+    letter-spacing:-0.035em;font-weight:800;margin-top:10px;
+  }
+  .hero h1 em{font-style:normal;color:var(--gold-l)}
+  .hero .lead{
+    position:relative;z-index:2;margin-top:12px;color:#BFD0C5;
+    font-size:clamp(14px,1.7vw,15.5px);max-width:42em;
+  }
+  .hero-chips{position:relative;z-index:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .hero-chips span{
+    font-size:12px;font-weight:600;color:#D6E2D9;background:rgba(255,255,255,.07);
+    border:1px solid rgba(229,210,166,.22);padding:5px 11px;border-radius:999px;
+  }
+
+  /* ---------- tabs ---------- */
+  .app{background:var(--mist);padding:20px 0 64px}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+  .tab{
+    appearance:none;border:1px solid var(--line);background:#fff;border-radius:14px;
+    padding:14px 16px;cursor:pointer;color:var(--ink);min-height:76px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    transition:border-color .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease;
+  }
+  .tab .tab-main{
+    font-size:15px;font-weight:800;letter-spacing:-0.02em;
+    display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.32;text-align:center;
+  }
+  .tab .tab-sub{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.35;text-align:center}
+  .tab:hover{border-color:var(--gold)}
+  .tab[aria-selected="true"]{background:var(--deep);border-color:var(--deep);color:#fff;box-shadow:0 10px 24px rgba(14,42,33,.2)}
+  .tab[aria-selected="true"] .tab-sub{color:#A9C2B4}
+  .panel[hidden]{display:none}
+
+  /* ---------- cards ---------- */
+  .tool-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start;margin-bottom:16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;min-width:0}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .card-title{display:flex;align-items:center;gap:10px;min-width:0}
+  .step{
+    font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--gold);
+    background:var(--gold-soft);border-radius:8px;padding:4px 7px;line-height:1;flex:0 0 auto;
+  }
+  .card h2{font-size:17px;font-weight:800;letter-spacing:-0.02em;color:var(--deep);line-height:1.35}
+  .card-desc{font-size:13.5px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+
+  /* ---------- form fields ---------- */
+  .field label{display:block;font-size:13px;font-weight:700;color:var(--deep);margin-bottom:7px}
+  .label-opt{font-weight:500;color:var(--muted);font-size:12px}
+  .mt14{margin-top:14px}
+  input[type="text"],input[type="number"],textarea{
+    width:100%;border:1px solid var(--line);background:#FCFDFC;border-radius:12px;padding:12px 14px;
+    font-family:inherit;font-size:15px;color:var(--ink);line-height:1.55;letter-spacing:-0.01em;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  input::placeholder,textarea::placeholder{color:#9AA8A0}
+  input[type="text"]:focus,input[type="number"]:focus,textarea:focus{
+    outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,147,74,.18);background:#fff;
+  }
+  textarea#bodyInput{min-height:270px;resize:vertical;word-break:break-word}
+  textarea.title-input{min-height:78px;resize:vertical;word-break:break-word;font-weight:600}
+  .form-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .input-unit{position:relative}
+  .input-unit input{padding-right:34px}
+  .input-unit span{
+    position:absolute;right:13px;top:50%;transform:translateY(-50%);
+    font-size:12.5px;color:var(--muted);font-weight:600;pointer-events:none;
+  }
+  input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+  .range-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+  .range-head label{margin:0}
+  .range-head b{color:var(--gold);font-size:14px;font-weight:800}
+  input[type="range"]{width:100%;accent-color:var(--gold);height:28px;cursor:pointer}
+  .range-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:-4px}
+
+  /* ---------- stats / results ---------- */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat-box{background:var(--mist);border-radius:14px;padding:13px 16px}
+  .stat-box span{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:2px}
+  .stat-box b{font-size:26px;font-weight:800;color:var(--deep);letter-spacing:-0.02em;line-height:1.2}
+  .stat-box em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600;margin-left:2px}
+
+  .subblock{margin-top:18px}
+  .subblock h3{
+    font-size:13.5px;font-weight:800;color:var(--deep);margin-bottom:8px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .hint{font-size:13px;color:var(--muted);background:var(--mist);border-radius:12px;padding:14px 15px;line-height:1.55}
+  .count-pill{
+    display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;
+    border-radius:999px;background:var(--mist);color:var(--muted);font-size:11.5px;font-weight:800;
+  }
+  .count-pill.good{background:var(--good-bg);color:var(--good)}
+  .count-pill.bad{background:var(--bad-bg);color:var(--bad)}
+
+  .kw-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:11px 13px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:#fff;
+  }
+  .kw-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+  .kw-name{font-weight:800;font-size:14.5px;color:var(--deep);overflow-wrap:anywhere}
+  .kw-nums{font-size:13px;color:var(--muted);white-space:nowrap}
+  .kw-nums b{color:var(--deep);font-size:14px}
+
+  .badge{
+    display:inline-block;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;
+    background:var(--mist);color:var(--muted);line-height:1.4;white-space:nowrap;
+  }
+  .badge.good{background:var(--good-bg);color:var(--good)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+  .badge.bad{background:var(--bad-bg);color:var(--bad)}
+
+  .warn-row{border:1px solid #F0DFC4;background:#FFFBF4;border-radius:12px;padding:11px 13px;margin-bottom:8px}
+  .warn-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+  .warn-label{font-size:13px;font-weight:800;color:#7A4A14;overflow-wrap:anywhere}
+  .snippet{font-size:12.5px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+  .snippet.more{font-weight:600}
+  .tip-line{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.55}
+  .ok-row{
+    display:flex;align-items:center;gap:8px;background:var(--good-bg);color:var(--good);
+    border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:700;line-height:1.5;
+  }
+  .ok-ico{
+    display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+    background:var(--good);color:#fff;font-size:12px;font-weight:800;flex:0 0 20px;
+  }
+
+  /* ---------- output ---------- */
+  .output-card{padding-bottom:18px}
+  .copy-btn{
+    appearance:none;border:0;background:var(--gold);color:#14261F;font-weight:800;font-size:13.5px;
+    padding:10px 18px;border-radius:999px;cursor:pointer;
+    transition:background .15s ease, transform .15s ease;
+  }
+  .copy-btn:hover{background:#c9a25a;transform:translateY(-1px)}
+  .copy-btn:disabled{background:#E7ECE7;color:#9AA8A0;cursor:not-allowed;transform:none}
+  .copy-btn.copied{background:var(--deep);color:var(--gold-l)}
+  .formatted{
+    margin:0;background:var(--mist);border:1px solid var(--line);border-radius:14px;padding:18px;
+    font-family:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    font-size:15px;line-height:1.85;color:var(--ink);white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+    min-height:180px;max-height:520px;overflow-y:auto;
+  }
+  .formatted:empty::before{content:attr(data-placeholder);color:var(--muted);font-size:13.5px;line-height:1.6}
+  .out-note{margin-top:10px;font-size:12.5px;color:var(--muted)}
+
+  .mini-btn{
+    appearance:none;background:transparent;border:1px solid var(--line);border-radius:999px;
+    padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;
+  }
+  .mini-btn:hover{border-color:var(--gold);color:var(--deep)}
+
+  /* ---------- saturation ---------- */
+  .result-box{margin-top:16px;background:var(--mist);border-radius:14px;padding:16px 18px}
+  .result-empty{font-size:13.5px;color:var(--muted);text-align:center;padding:14px 4px;line-height:1.5}
+  .result-hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .result-pct{font-size:clamp(34px,5vw,42px);font-weight:800;color:var(--deep);letter-spacing:-0.03em;line-height:1.1}
+  .grade-badge{
+    width:46px;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:800;flex:0 0 46px;
+  }
+  .grade-badge.g-s{background:linear-gradient(160deg,#0E2A21,#1C4A38);color:var(--gold-l)}
+  .grade-badge.g-a{background:#DDF0E4;color:#17694A}
+  .grade-badge.g-b{background:var(--gold-soft);color:#7A5A1E}
+  .grade-badge.g-c{background:var(--bad-bg);color:var(--bad)}
+  .verdict{font-size:15px;font-weight:800}
+  .verdict.v-s,.verdict.v-a{color:var(--good)}
+  .verdict.v-b{color:var(--warn)}
+  .verdict.v-c{color:var(--bad)}
+  .result-desc{margin-top:10px;font-size:13.5px;color:var(--ink);line-height:1.6}
+  .meter-wrap{margin-top:16px}
+  .meter{position:relative;height:12px;background:#E3EAE4;border-radius:999px}
+  .meter-fill{height:100%;border-radius:999px;background:var(--good);transition:width .25s ease, background .25s ease}
+  .meter-mark{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--deep);opacity:.55;border-radius:2px}
+  .meter-labels{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:11.5px;color:var(--muted);margin-top:6px;font-weight:600}
+  .meter-labels span:nth-child(2){text-align:center}
+  .meter-labels span:nth-child(3){text-align:right}
+  .volume-note{
+    margin-top:12px;font-size:12.5px;color:var(--muted);background:#fff;border:1px solid var(--line);
+    border-radius:10px;padding:9px 12px;line-height:1.5;
+  }
+  .volume-note.caution{color:#7A4A14;background:#FDF6E9;border-color:#EAD7B0}
+  .formula-note{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .formula-note b{color:var(--deep)}
+  .grade-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted);font-weight:600}
+  .grade-legend span{display:inline-flex;align-items:center;gap:5px}
+  .grade-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
+  .dot-s{background:#17694A}.dot-a{background:#3E8E5F}.dot-b{background:#B8934A}.dot-c{background:#A5402D}
+
+  /* ---------- title score ---------- */
+  .score-row{display:flex;align-items:center;gap:14px}
+  .score-circle{
+    min-width:76px;height:76px;border-radius:20px;background:var(--deep);color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;gap:2px;
+    font-size:30px;font-weight:800;letter-spacing:-0.03em;padding:0 12px;flex:0 0 auto;
+  }
+  .score-circle span{font-size:12px;font-weight:700;margin-top:11px;color:var(--gold-l)}
+  .score-grade{font-size:14.5px;font-weight:800;line-height:1.4}
+  .score-grade.good{color:var(--good)}
+  .score-grade.warn{color:var(--warn)}
+  .score-grade.bad{color:var(--bad)}
+  .score-sub{margin-top:4px;font-size:12px;color:var(--muted);line-height:1.5}
+  .check-list{list-style:none;margin:14px 0 0;padding:0}
+  .check-list li{padding:11px 0;border-top:1px solid var(--line)}
+  .check-list li:first-child{border-top:0;padding-top:2px}
+  .check-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:2px}
+  .check-label b{color:var(--deep);font-size:13px}
+  .check-msg{display:block;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.5;overflow-wrap:anywhere}
+  .chk.good .check-msg{color:var(--good)}
+  .chk.warn .check-msg{color:var(--warn)}
+  .chk.bad .check-msg{color:var(--bad)}
+  .chk.neutral .check-msg{color:var(--muted);font-weight:500}
+  .chk.good .check-label::after{content:" ✓";color:var(--good)}
+  .chk.warn .check-label::after{content:" !";color:var(--warn)}
+  .chk.bad .check-label::after{content:" ✕";color:var(--bad)}
+
+  /* ---------- CTA ---------- */
+  .cta{
+    position:relative;overflow:hidden;margin-top:16px;
+    background:linear-gradient(160deg,#0E2A21,#184233);color:#fff;border-radius:22px;
+    padding:30px 30px;display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center;
+  }
+  .cta::after{
+    content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle, rgba(184,147,74,.28), rgba(184,147,74,0) 70%);pointer-events:none;
+  }
+  .cta > div{position:relative;z-index:1}
+  .cta h2{font-size:clamp(19px,2.4vw,24px);line-height:1.42;letter-spacing:-0.03em;font-weight:800;margin-top:8px}
+  .cta p{color:#BFD0C5;font-size:14px;margin-top:10px}
+  .cta .price{color:var(--gold-l);font-weight:700}
+  .cta-btns{display:flex;flex-direction:column;gap:10px}
+  .cta-btns .btn{width:100%}
+
+  /* ---------- footer ---------- */
+  footer{background:var(--deep);color:#93A99B;padding:40px 0 46px;font-size:12.8px;line-height:1.8}
+  footer .fbrand{color:#DCE7DE;font-weight:700;letter-spacing:.1em;font-size:12.5px;margin-bottom:10px}
+  footer a{color:var(--gold-l)}
+  footer .legal{margin-top:14px;color:#6E8678}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#10281F;color:#F3EAD6;border:1px solid rgba(229,210,166,.35);
+    padding:13px 20px;border-radius:12px;font-size:13.5px;font-weight:600;
+    opacity:0;pointer-events:none;transition:opacity .22s ease, transform .22s ease;z-index:50;
+    box-shadow:0 12px 30px rgba(0,0,0,.25);max-width:calc(100vw - 40px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:860px){
+    .hero{padding:20px 0 28px}
+    .topbar{margin-bottom:20px}
+    .app{padding:16px 0 48px}
+    .tool-grid{grid-template-columns:1fr}
+    .cta{grid-template-columns:1fr;padding:24px 20px}
+    textarea#bodyInput{min-height:210px}
+  }
+  @media (max-width:560px){
+    .wrap{padding:0 16px}
+    .card{padding:18px 16px}
+    .tabs{gap:8px}
+    .tab{padding:12px 10px;min-height:72px}
+    .tab .tab-main{font-size:13px;gap:5px}
+    .tab .tab-sub{font-size:10.5px}
+    .form-grid2{grid-template-columns:1fr}
+    .topbar .btn{padding:8px 13px;font-size:12.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span>FINE LOG · BLOGGER TOOLKIT</div>
+      <a class="btn btn-ghost" href="../guide/">실전 키트 보기</a>
+    </div>
+    <span class="eyebrow">Free Web Tools</span>
+    <h1>FINE LOG <em>블로거 툴킷</em></h1>
+    <p class="lead">글을 발행하기 전 3분, 모바일 줄바꿈·가독성과 황금키워드 포화도·제목을 무료로 점검하세요. 입력한 내용은 브라우저에서만 계산됩니다.</p>
+    <div class="hero-chips">
+      <span>100% 무료</span>
+      <span>회원가입 없음</span>
+      <span>실시간 계산</span>
+      <span>모바일 최적화</span>
+    </div>
+  </div>
+</header>
+
+<main class="app">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="블로거 툴 선택">
+      <button type="button" class="tab" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="true">
+        <span class="tab-main">✂️ 모바일 줄바꿈·가독성 체크기</span>
+        <span class="tab-sub">글자수 · 15~20자 줄바꿈 · 키워드 밀도 · AI 상투어</span>
+      </button>
+      <button type="button" class="tab" role="tab" id="tab-keyword" aria-controls="panel-keyword" aria-selected="false" tabindex="-1">
+        <span class="tab-main">📊 황금키워드 포화도·제목 판독기</span>
+        <span class="tab-sub">포화도 등급 S/A/B/C · 제목 100점 채점</span>
+      </button>
+    </div>
+
+    <!-- ================= TAB 1 ================= -->
+    <section class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check">
+      <div class="tool-grid">
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">01</span><h2>본문 붙여넣기</h2></div>
+            <button type="button" class="mini-btn" id="clearBtn">전체 비우기</button>
+          </div>
+          <textarea id="bodyInput" placeholder="네이버 블로그 본문을 여기에 그대로 붙여넣으세요.&#10;입력한 내용은 어디에도 저장·전송되지 않아요."></textarea>
+          <div class="field mt14">
+            <label for="kwInput">핵심 키워드 <span class="label-opt">(여러 개면 쉼표로 구분)</span></label>
+            <input id="kwInput" type="text" placeholder="예: 방한커튼, 겨울커튼" autocomplete="off" />
+          </div>
+          <div class="field mt14">
+            <div class="range-head">
+              <label for="lineTarget">모바일 한 줄 기준</label>
+              <b id="lineTargetLabel">18자</b>
+            </div>
+            <input id="lineTarget" type="range" min="15" max="20" step="1" value="18" />
+            <div class="range-scale"><span>15자</span><span>20자</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">02</span><h2>실시간 가독성 체크</h2></div>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box"><span>공백 포함</span><b id="countWith">0</b><em>자</em></div>
+            <div class="stat-box"><span>공백 제외</span><b id="countWithout">0</b><em>자</em></div>
+          </div>
+          <div class="subblock">
+            <h3>키워드 반복 횟수 · 밀도</h3>
+            <div id="kwResult" class="hint" aria-live="polite">키워드를 입력하면 반복 횟수와 밀도(%)를 계산해요.</div>
+          </div>
+          <div class="subblock">
+            <h3>AI 상투어 · 금지어 탐지 <span class="count-pill" id="clicheCount">0</span></h3>
+            <div id="clicheResult" class="hint" aria-live="polite">본문을 입력하면 AI 상투어와 금지 표현을 찾아드려요.</div>
+          </div>
+        </article>
+      </div>
+
+      <article class="card output-card">
+        <div class="card-head">
+          <div class="card-title"><span class="step">03</span><h2>모바일 줄바꿈 변환 결과</h2></div>
+          <button type="button" class="copy-btn" id="copyBtn" disabled>원클릭 복사</button>
+        </div>
+        <pre id="formattedOut" class="formatted" data-placeholder="본문을 붙여넣으면 15~20자 기준으로 줄을 다시 나눠 여기에 보여드려요." aria-live="polite"></pre>
+        <p class="out-note" id="outNote">본문을 붙여넣으면 15~20자 기준으로 줄을 다시 나눠 여기에 보여드려요.</p>
+      </article>
+    </section>
+
+    <!-- ================= TAB 2 ================= -->
+    <section class="panel" id="panel-keyword" role="tabpanel" aria-labelledby="tab-keyword" hidden>
+      <div class="tool-grid">
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">01</span><h2>황금키워드 포화도 계산기</h2></div>
+          </div>
+          <p class="card-desc">월간 검색량과 블로그 월간 발행량을 넣으면 포화도(%)와 진입 난이도 등급을 바로 계산해요.</p>
+          <div class="form-grid2">
+            <div class="field">
+              <label for="searchVol">월간 검색량 (PC+모바일)</label>
+              <div class="input-unit"><input id="searchVol" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 3600" /><span>회</span></div>
+            </div>
+            <div class="field">
+              <label for="blogPub">블로그 월간 발행량</label>
+              <div class="input-unit"><input id="blogPub" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 420" /><span>건</span></div>
+            </div>
+          </div>
+          <div class="result-box">
+            <div class="result-empty" id="satEmpty">숫자 두 개를 입력하면 포화도와 등급이 바로 나와요.</div>
+            <div id="satFilled" hidden>
+              <div class="result-hero">
+                <span class="result-pct" id="satPct">0%</span>
+                <span class="grade-badge g-s" id="satGrade">S</span>
+                <span class="verdict v-s" id="satVerdict">—</span>
+              </div>
+              <p class="result-desc" id="satDesc"></p>
+              <div class="meter-wrap">
+                <div class="meter">
+                  <div class="meter-fill" id="satFill" style="width:0%"></div>
+                  <div class="meter-mark" title="추천 기준 30%"></div>
+                </div>
+                <div class="meter-labels"><span>0%</span><span>추천 기준 30%</span><span>60%+</span></div>
+              </div>
+              <p class="volume-note" id="satVolNote"></p>
+            </div>
+          </div>
+          <p class="formula-note">포화도 = <b>블로그 월간 발행량 ÷ 월간 검색량 × 100</b><br />30% 이하 &amp; 경쟁정도 ‘높음’ 제외가 1차 기준이에요.</p>
+          <div class="grade-legend">
+            <span><i class="dot-s"></i>S 10% 이하</span>
+            <span><i class="dot-a"></i>A 20% 이하</span>
+            <span><i class="dot-b"></i>B 30% 이하</span>
+            <span><i class="dot-c"></i>C 30% 초과</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step">02</span><h2>블로그 제목 채점기</h2></div>
+          </div>
+          <p class="card-desc">제목을 붙여넣으면 글자수·핵심 키워드 앞배치·특수문자와 낚시성 표현을 100점 만점으로 채점해요.</p>
+          <div class="field">
+            <label for="titleInput">블로그 제목</label>
+            <textarea id="titleInput" class="title-input" rows="2" placeholder="예: 방한커튼 고르는 법 2026년 창문 단열 효과 비교 총정리"></textarea>
+          </div>
+          <div class="field mt14">
+            <label for="titleKw">메인 키워드 <span class="label-opt">(제목 앞쪽에 배치할 키워드)</span></label>
+            <input id="titleKw" type="text" placeholder="예: 방한커튼" autocomplete="off" />
+          </div>
+          <div class="result-box">
+            <div class="result-empty" id="titleEmpty">제목을 입력하면 30~40자 최적 구간과 키워드 앞배치, 특수문자·낚시성까지 바로 채점해요.</div>
+            <div id="titleFilled" hidden>
+              <div class="score-row">
+                <div class="score-circle" id="titleScore">0<span>점</span></div>
+                <div>
+                  <div class="score-grade" id="titleGrade">—</div>
+                  <div class="score-sub" id="titleScoreSub"></div>
+                </div>
+              </div>
+              <ul class="check-list">
+                <li class="chk" id="lenCheck"><span class="check-label">글자수 <b id="lenCount">0자</b></span><span class="check-msg" id="lenMsg"></span></li>
+                <li class="chk" id="kwCheck"><span class="check-label">키워드 앞배치</span><span class="check-msg" id="kwMsg"></span></li>
+                <li class="chk" id="specCheck"><span class="check-label">특수문자</span><span class="check-msg" id="specMsg"></span></li>
+                <li class="chk" id="baitCheck"><span class="check-label">낚시성 표현</span><span class="check-msg" id="baitMsg"></span></li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="cta">
+        <div>
+          <span class="eyebrow">FINE LOG KEYWORD KIT</span>
+          <h2>이 기준으로 황금키워드 뽑고<br />10분 만에 글 쓰는 실전 프롬프트가 궁금하다면?</h2>
+          <p>검색량·문서수·포화도 필터표와 그대로 붙여넣는 프롬프트 5종을 담은 PDF 키트 · <span class="price">9,900원</span></p>
+        </div>
+        <div class="cta-btns">
+          <a class="btn btn-primary" href="https://ctee.kr/item/store/127786" target="_blank" rel="noopener">9,900원 PDF 키트 받기 →</a>
+          <a class="btn btn-ghost" href="../guide/">키트 미리보기</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fbrand">FINE LOG · BLOGGER TOOLKIT</div>
+    <div>무료 블로거 웹툴 · 모바일 줄바꿈·가독성 체크기 / 황금키워드 포화도·제목 판독기</div>
+    <div><a href="../guide/">실전 키트 보기 →</a></div>
+    <div class="legal">ⓒ 2026 FINE LOG. 입력한 내용은 서버로 전송·저장되지 않으며 오직 내 브라우저에서만 계산됩니다. 계산 결과는 참고용이며 특정 조회수·순위를 보장하지 않습니다.</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ================= helpers ================= */
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return Number(n).toLocaleString('ko-KR'); }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if(cls) e.className = cls;
+    if(text !== undefined && text !== null) e.textContent = text;
+    return e;
+  }
+
+  var toastEl = $('toast');
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+
+  /* ================= tabs ================= */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = [$('panel-check'), $('panel-keyword')];
+
+  function activateTab(id, pushHash){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function(p){ p.hidden = (p.id !== id); });
+    if(pushHash){
+      var h = (id === 'panel-keyword') ? '#keyword' : '#check';
+      try { history.replaceState(null, '', h); } catch(e){ location.hash = h; }
+    }
+  }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ activateTab(t.getAttribute('aria-controls'), true); });
+    t.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowRight' || e.key === 'ArrowLeft'){
+        e.preventDefault();
+        var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus();
+        next.click();
+      }
+    });
+  });
+  if(location.hash === '#keyword'){ activateTab('panel-keyword', false); }
+  else { activateTab('panel-check', false); }
+
+  /* ================= TAB 1 : mobile line-break & readability ================= */
+  var bodyInput = $('bodyInput');
+  var kwInput = $('kwInput');
+  var lineTarget = $('lineTarget');
+  var lineTargetLabel = $('lineTargetLabel');
+  var countWith = $('countWith');
+  var countWithout = $('countWithout');
+  var kwResult = $('kwResult');
+  var clicheResult = $('clicheResult');
+  var clicheCountEl = $('clicheCount');
+  var formattedOut = $('formattedOut');
+  var outNote = $('outNote');
+  var copyBtn = $('copyBtn');
+  var clearBtn = $('clearBtn');
+
+  function splitSentences(para){
+    var out = [], cur = '';
+    var enders = '.!?…。';
+    var closers = '”’"\')\]】」』';
+    for(var i = 0; i < para.length; i++){
+      var ch = para[i];
+      cur += ch;
+      if(enders.indexOf(ch) !== -1){
+        if(ch === '.'){
+          var prev = para[i-1], next = para[i+1];
+          if(prev && next && /\d/.test(prev) && /\d/.test(next)) continue;      // 3.5 같은 소수
+          if(prev && next && /[A-Za-z]/.test(prev) && /[A-Za-z]/.test(next)) continue; // naver.com 같은 도메인
+        }
+        while(i + 1 < para.length && (enders.indexOf(para[i+1]) !== -1 || closers.indexOf(para[i+1]) !== -1)){
+          cur += para[++i];
+        }
+        if(cur.trim()) out.push(cur.trim());
+        cur = '';
+      }
+    }
+    if(cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  function formatMobile(raw, target){
+    var paras = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split(/\n+/);
+    var outParas = [];
+    paras.forEach(function(p){
+      p = p.trim();
+      if(!p) return;
+      var sentences = splitSentences(p);
+      var lines = [];
+      var cur = '';
+      sentences.forEach(function(s){
+        if(s.length <= target){
+          if(!cur) cur = s;
+          else if((cur + ' ' + s).length <= target) cur += ' ' + s;
+          else { lines.push(cur); cur = s; }
+        } else {
+          if(cur){ lines.push(cur); cur = ''; }
+          var words = s.split(/\s+/);
+          words.forEach(function(w){
+            while(w.length > target){
+              if(cur){ lines.push(cur); cur = ''; }
+              lines.push(w.slice(0, target));
+              w = w.slice(target);
+            }
+            if(!w) return;
+            if(!cur) cur = w;
+            else if((cur + ' ' + w).length <= target) cur += ' ' + w;
+            else { lines.push(cur); cur = w; }
+          });
+        }
+      });
+      if(cur) lines.push(cur);
+      outParas.push(lines.join('\n'));
+    });
+    return outParas.join('\n\n');
+  }
+
+  function parseKeywords(raw){
+    return raw.split(/[,，\n]/).map(function(s){ return s.trim(); }).filter(function(s, i, a){ return s && a.indexOf(s) === i; });
+  }
+
+  function countOccurrences(haystack, needle){
+    var h = haystack.toLowerCase(), n = needle.toLowerCase();
+    if(!n) return 0;
+    var c = 0, i = 0;
+    while((i = h.indexOf(n, i)) !== -1){ c++; i += n.length; }
+    return c;
+  }
+
+  function renderKeywords(text, wordCount){
+    kwResult.innerHTML = '';
+    var kws = parseKeywords(kwInput.value || '');
+    if(!text.trim()){
+      kwResult.className = 'hint';
+      kwResult.textContent = '본문을 먼저 붙여넣으면 키워드 반복 횟수와 밀도를 계산해요.';
+      return;
+    }
+    if(!kws.length){
+      kwResult.className = 'hint';
+      kwResult.textContent = '핵심 키워드를 입력하면 반복 횟수와 밀도(%)를 계산해요.';
+      return;
+    }
+    kwResult.className = '';
+    kws.forEach(function(kw){
+      var count = countOccurrences(text, kw);
+      var density = wordCount > 0 ? (count / wordCount) * 100 : 0;
+      var state, note;
+      if(count === 0){ state = 'bad'; note = '본문에 없어요'; }
+      else if(count <= 2){ state = 'warn'; note = '조금 부족해요 (3~4회 권장)'; }
+      else if(count <= 5){ state = 'good'; note = '적정 반복이에요'; }
+      else { state = 'warn'; note = '반복이 많아요 (3~4회 권장)'; }
+
+      var row = el('div', 'kw-row');
+      var left = el('div', 'kw-left');
+      left.appendChild(el('span', 'kw-name', kw));
+      left.appendChild(el('span', 'badge ' + state, note));
+      row.appendChild(left);
+
+      var right = el('div', 'kw-nums');
+      right.appendChild(el('b', null, count + '회'));
+      right.appendChild(el('span', null, ' · 밀도 ' + density.toFixed(1) + '%'));
+      row.appendChild(right);
+      kwResult.appendChild(row);
+    });
+    kwResult.appendChild(el('p', 'tip-line', '전체 ' + fmt(wordCount) + '단어 기준 · 메인 키워드는 본문에 3~4회 자연스럽게 분산하는 게 좋아요. (권장 밀도 1~3%)'));
+  }
+
+  var CLICHE_RULES = [
+    { label: '“~에 대해 알아보겠습니다”', re: /에\s*대해\s*알아\s*보겠습니다/g },
+    { label: '“결론부터 말씀드리자면”', re: /결론부터\s*말씀드리자면/g },
+    { label: '“~에요” 어미', re: /에요(?=[\s.,!?~'"”’)\]】]|$)/g },
+    { label: '“첫째·둘째·셋째” 기계적 나열', re: /(?:첫째|둘째|셋째|첫\s*번째|두\s*번째|세\s*번째)/g },
+    { label: '“주목해야 할 점은”', re: /주목해야\s*할\s*(?:점은|점이|부분은)/g },
+    { label: '“요약하자면·정리하자면”', re: /(?:요약|정리)하자면/g },
+    { label: '“이처럼”', re: /이처럼/g },
+    { label: '“마지막으로”', re: /마지막으로/g },
+    { label: '“~라고 할 수 있습니다”', re: /라고\s*할\s*수\s*있습니다/g },
+    { label: '“도움이 되셨길 바랍니다”', re: /도움이\s*되(?:셨길|셨으면|셨다면)/g },
+    { label: '기사체 “~다.” 어미', re: /[가-힣]+다\./g, filter: function(m){ return !/니다\.$/.test(m); } }
+  ];
+
+  function findMatches(text, rule){
+    var out = [], m, guard = 0;
+    rule.re.lastIndex = 0;
+    while((m = rule.re.exec(text)) !== null){
+      if(rule.filter && !rule.filter(m[0])){
+        if(m.index === rule.re.lastIndex) rule.re.lastIndex++;
+        continue;
+      }
+      out.push({ index: m.index, text: m[0] });
+      if(m[0].length === 0) rule.re.lastIndex++;
+      if(++guard > 100) break;
+    }
+    return out;
+  }
+
+  function renderCliches(text){
+    clicheResult.innerHTML = '';
+    if(!text.trim()){
+      clicheResult.className = 'hint';
+      clicheResult.textContent = '본문을 입력하면 AI 상투어와 금지 표현을 찾아드려요.';
+      clicheCountEl.textContent = '0';
+      clicheCountEl.className = 'count-pill';
+      return;
+    }
+    var total = 0, rows = 0;
+    CLICHE_RULES.forEach(function(rule){
+      var hits = findMatches(text, rule);
+      if(!hits.length) return;
+      total += hits.length;
+      rows++;
+      var row = el('div', 'warn-row');
+      var top = el('div', 'warn-top');
+      top.appendChild(el('span', 'warn-label', rule.label));
+      top.appendChild(el('span', 'badge bad', hits.length + '회'));
+      row.appendChild(top);
+      hits.slice(0, 2).forEach(function(h){
+        var s = Math.max(0, h.index - 10);
+        var e = Math.min(text.length, h.index + h.text.length + 10);
+        var snip = (s > 0 ? '…' : '') + text.slice(s, e).replace(/\s+/g, ' ').trim() + (e < text.length ? '…' : '');
+        row.appendChild(el('div', 'snippet', snip));
+      });
+      if(hits.length > 2) row.appendChild(el('div', 'snippet more', '외 ' + (hits.length - 2) + '곳 더'));
+      clicheResult.appendChild(row);
+    });
+
+    clicheCountEl.textContent = String(total);
+    if(!rows){
+      clicheResult.className = '';
+      var ok = el('div', 'ok-row');
+      ok.appendChild(el('span', 'ok-ico', '✓'));
+      ok.appendChild(el('span', null, '탐지된 AI 상투어·금지 표현이 없어요. 깔끔해요!'));
+      clicheResult.appendChild(ok);
+      clicheCountEl.className = 'count-pill good';
+      return;
+    }
+    clicheCountEl.className = 'count-pill bad';
+    clicheResult.appendChild(el('p', 'tip-line', 'AI 상투어는 글의 ‘AI 티’를 만드는 대표 표현이에요. 같은 뜻을 내 문장으로 풀어 써보세요.'));
+  }
+
+  function renderFormatted(text, target){
+    if(!text.trim()){
+      formattedOut.textContent = '';
+      outNote.textContent = '본문을 붙여넣으면 ' + target + '자 기준으로 줄을 다시 나눠 여기에 보여드려요.';
+      copyBtn.disabled = true;
+      return;
+    }
+    var res = formatMobile(text, target);
+    formattedOut.textContent = res;
+    var lines = res.split('\n').filter(function(l){ return l.trim().length > 0; });
+    var totalLen = lines.reduce(function(a, l){ return a + l.replace(/\s/g, '').length; }, 0);
+    var avg = lines.length ? Math.round(totalLen / lines.length) : 0;
+    outNote.textContent = '총 ' + lines.length + '줄 · 평균 ' + avg + '자(공백 제외) · 한 줄 최대 ' + target + '자 기준으로 변환했어요.';
+    copyBtn.disabled = false;
+  }
+
+  function updateCheck(){
+    var text = bodyInput.value || '';
+    var target = parseInt(lineTarget.value, 10) || 18;
+    lineTargetLabel.textContent = target + '자';
+
+    var t = text.replace(/\r/g, '');
+    var withSpace = t.replace(/\n/g, '').length;
+    var noSpace = t.replace(/\s/g, '').length;
+    var wordCount = t.trim() ? t.trim().split(/\s+/).filter(Boolean).length : 0;
+
+    countWith.textContent = fmt(withSpace);
+    countWithout.textContent = fmt(noSpace);
+
+    renderKeywords(text, wordCount);
+    renderCliches(text);
+    renderFormatted(text, target);
+  }
+
+  bodyInput.addEventListener('input', updateCheck);
+  kwInput.addEventListener('input', updateCheck);
+  lineTarget.addEventListener('input', updateCheck);
+
+  clearBtn.addEventListener('click', function(){
+    bodyInput.value = '';
+    kwInput.value = '';
+    updateCheck();
+    bodyInput.focus();
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var text = formattedOut.textContent;
+    if(!text){ toast('복사할 변환 결과가 없어요. 본문을 먼저 붙여넣어 주세요.'); return; }
+    function done(){
+      copyBtn.textContent = '복사됨 ✓';
+      copyBtn.classList.add('copied');
+      toast('변환된 본문을 복사했어요. 블로그에 그대로 붙여넣으세요.');
+      setTimeout(function(){
+        copyBtn.textContent = '원클릭 복사';
+        copyBtn.classList.remove('copied');
+      }, 1800);
+    }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'absolute';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); }
+      catch(e){ toast('복사가 안 되면 결과를 길게 눌러 직접 복사해 주세요.'); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  /* ================= TAB 2A : saturation ================= */
+  var searchVol = $('searchVol');
+  var blogPub = $('blogPub');
+  var satEmpty = $('satEmpty');
+  var satFilled = $('satFilled');
+  var satPct = $('satPct');
+  var satGrade = $('satGrade');
+  var satVerdict = $('satVerdict');
+  var satDesc = $('satDesc');
+  var satFill = $('satFill');
+  var satVolNote = $('satVolNote');
+
+  function updateSaturation(){
+    var sv = searchVol.value.trim();
+    var bp = blogPub.value.trim();
+    if(sv === '' || bp === ''){
+      satEmpty.hidden = false;
+      satFilled.hidden = true;
+      satEmpty.textContent = '숫자 두 개를 입력하면 포화도와 등급이 바로 나와요.';
+      return;
+    }
+    var s = Number(sv), p = Number(bp);
+    if(!isFinite(s) || s <= 0 || !isFinite(p) || p < 0){
+      satEmpty.hidden = false;
+      satFilled.hidden = true;
+      satEmpty.textContent = '월간 검색량은 1 이상, 발행량은 0 이상의 숫자로 입력해 주세요.';
+      return;
+    }
+    var pct = (p / s) * 100;
+    var info;
+    if(pct <= 10){
+      info = { g: 's', label: '기회 키워드', color: '#17694A',
+        desc: '포화도가 10% 이하로 매우 낮아요. 지금 바로 공략하기 좋은 키워드예요.' };
+    } else if(pct <= 20){
+      info = { g: 'a', label: '진입 쉬움', color: '#3E8E5F',
+        desc: '경쟁이 적은 편이에요. 상위 노출을 충분히 노려볼 만해요.' };
+    } else if(pct <= 30){
+      info = { g: 'b', label: '도전 가능', color: '#B8934A',
+        desc: '추천 기준(30% 이하)을 통과했어요. 차별화된 구성이면 충분해요.' };
+    } else {
+      info = { g: 'c', label: '과열 · 비추천', color: '#A5402D',
+        desc: '포화도가 30%를 넘어 과열 구간이에요. 다른 키워드나 롱테일 파생 키워드를 찾아보세요.' };
+    }
+
+    satEmpty.hidden = true;
+    satFilled.hidden = false;
+    satPct.textContent = (pct >= 1000 ? Math.round(pct).toLocaleString('ko-KR') : pct.toFixed(1)) + '%';
+    satGrade.textContent = info.g.toUpperCase();
+    satGrade.className = 'grade-badge g-' + info.g;
+    satVerdict.textContent = info.label;
+    satVerdict.className = 'verdict v-' + info.g;
+    satDesc.textContent = info.desc;
+    var width = Math.max(pct > 0 ? 4 : 0, Math.min(100, (pct / 60) * 100));
+    satFill.style.width = width + '%';
+    satFill.style.background = info.color;
+
+    var volNote;
+    if(s < 1000) volNote = '월간 검색량이 1,000 미만이에요 · 유입이 적을 수 있어 1,000~20,000 구간을 권장해요.';
+    else if(s <= 20000) volNote = '월간 검색량 1,000~20,000 구간 · 적정해요.';
+    else if(s <= 30000) volNote = '월간 검색량이 20,000을 넘어요 · 경쟁정도 ‘높음’ 여부도 함께 확인하세요.';
+    else volNote = '월간 검색량이 30,000을 넘어요 · 대형 키워드라 초보 블로그에는 어려울 수 있어요.';
+    satVolNote.textContent = volNote;
+    satVolNote.className = 'volume-note' + ((s < 1000 || s > 20000) ? ' caution' : '');
+  }
+  searchVol.addEventListener('input', updateSaturation);
+  blogPub.addEventListener('input', updateSaturation);
+
+  /* ================= TAB 2B : title grader ================= */
+  var titleInput = $('titleInput');
+  var titleKw = $('titleKw');
+  var titleEmpty = $('titleEmpty');
+  var titleFilled = $('titleFilled');
+  var titleScore = $('titleScore');
+  var titleGrade = $('titleGrade');
+  var titleScoreSub = $('titleScoreSub');
+  var lenCount = $('lenCount');
+  var lenMsg = $('lenMsg');
+  var kwMsg = $('kwMsg');
+  var specMsg = $('specMsg');
+  var baitMsg = $('baitMsg');
+  var lenCheck = $('lenCheck');
+  var kwCheck = $('kwCheck');
+  var specCheck = $('specCheck');
+  var baitCheck = $('baitCheck');
+
+  var CLICKBAIT = ['충격','경악','소름','미친','미쳤','역대급','역대 최고','단독','속보','긴급','파격','난리','대박','완벽','유일','절대','무조건','놀라운','믿을 수 없','서둘러','후회','상위 1%','100%','최강','끝판왕','강력 추천'];
+
+  function findSpecials(title){
+    var issues = [];
+    var repeats = title.match(/[!?~]{2,}|[.·]{3,}/g);
+    if(repeats) repeats.forEach(function(r){ issues.push("반복 문장부호 '" + r + "'"); });
+    var syms = title.match(/[★☆♥♡◆◇■□▲△▼▽▶▷◀◁●○※@#$^&*_+=<>{}\[\]\\|]/g);
+    if(syms && syms.length) issues.push('특수기호 ' + syms.length + '개');
+    var emojis = [];
+    try { emojis = title.match(/\p{Extended_Pictographic}/gu) || []; } catch(e){ emojis = []; }
+    if(emojis.length) issues.push('이모지 ' + emojis.length + '개');
+    var laughs = title.match(/[ㅋㅎㅠㅜ]{4,}/g);
+    if(laughs) issues.push('자모 반복 ' + laughs.length + '개');
+    return issues;
+  }
+
+  function setCheck(li, msgEl, state, text){
+    li.className = 'chk ' + state;
+    msgEl.textContent = text;
+  }
+
+  function updateTitle(){
+    var title = titleInput.value.trim();
+    var kw = titleKw.value.trim();
+    if(!title){
+      titleEmpty.hidden = false;
+      titleFilled.hidden = true;
+      titleEmpty.textContent = '제목을 입력하면 30~40자 최적 구간과 키워드 앞배치, 특수문자·낚시성까지 바로 채점해요.';
+      return;
+    }
+    titleEmpty.hidden = true;
+    titleFilled.hidden = false;
+
+    var n = title.length;
+    lenCount.textContent = n + '자';
+    var lenScore, lenState, lenText;
+    if(n >= 30 && n <= 40){
+      lenScore = 30; lenState = 'good'; lenText = '최적 구간(30~40자)이에요.';
+    } else if(n < 30){
+      lenScore = n >= 20 ? 15 : 5;
+      lenState = n >= 20 ? 'warn' : 'bad';
+      lenText = '조금 짧아요 · ' + (30 - n) + '자 더 채워 30~40자로 맞춰보세요.';
+    } else {
+      lenScore = n <= 50 ? 15 : 5;
+      lenState = n <= 50 ? 'warn' : 'bad';
+      lenText = n <= 60 ? '조금 길어요 · 40자 이내로 줄여보세요.' : '너무 길어요 · 모바일에서 잘릴 수 있어요.';
+    }
+    setCheck(lenCheck, lenMsg, lenState, lenText);
+
+    var earned = lenScore;
+    var possible = 30 + 30 + (kw ? 40 : 0);
+    if(kw){
+      var idx = title.toLowerCase().indexOf(kw.toLowerCase());
+      if(idx === -1){
+        setCheck(kwCheck, kwMsg, 'bad', '제목에 메인 키워드가 없어요.');
+      } else if(idx < 10){
+        earned += 40;
+        setCheck(kwCheck, kwMsg, 'good', '앞에서 ' + (idx + 1) + '번째 글자에서 시작 · 왼쪽 10자 이내 앞배치 통과!');
+      } else {
+        earned += 15;
+        setCheck(kwCheck, kwMsg, 'warn', '앞에서 ' + (idx + 1) + '번째 글자에서 시작 · 왼쪽 10자 이내로 앞당겨 보세요.');
+      }
+    } else {
+      setCheck(kwCheck, kwMsg, 'neutral', '메인 키워드를 입력하면 앞배치(왼쪽 10자 이내)를 확인해요.');
+    }
+
+    var specials = findSpecials(title);
+    var baits = CLICKBAIT.filter(function(w){ return title.indexOf(w) !== -1; });
+    var hygiene = 30;
+    if(specials.length) hygiene -= (specials.length >= 3 ? 20 : 10);
+    if(baits.length) hygiene -= (baits.length >= 2 ? 20 : 10);
+    hygiene = Math.max(0, hygiene);
+
+    if(specials.length){
+      var uniq = specials.filter(function(v, i, a){ return a.indexOf(v) === i; });
+      setCheck(specCheck, specMsg, 'warn', uniq.slice(0, 3).join(', ') + ' · 특수기호·이모지는 최소화하세요.');
+    } else {
+      setCheck(specCheck, specMsg, 'good', '특수문자 없음 · 깔끔해요.');
+    }
+    if(baits.length){
+      setCheck(baitCheck, baitMsg, 'warn', '낚시성 표현: ' + baits.join(', ') + ' · 담백하게 바꿔보세요.');
+    } else {
+      setCheck(baitCheck, baitMsg, 'good', '낚시성 표현 없음.');
+    }
+
+    earned += hygiene;
+    var score = Math.round((earned / possible) * 100);
+    titleScore.innerHTML = score + '<span>점</span>';
+
+    var gradeText, gradeCls;
+    if(score >= 90){ gradeText = '최적의 제목이에요!'; gradeCls = 'good'; }
+    else if(score >= 70){ gradeText = '양호해요 · 조금만 다듬으면 좋아요'; gradeCls = 'good'; }
+    else if(score >= 50){ gradeText = '보완이 필요해요'; gradeCls = 'warn'; }
+    else { gradeText = '제목을 다시 다듬어 보세요'; gradeCls = 'bad'; }
+    titleGrade.textContent = gradeText;
+    titleGrade.className = 'score-grade ' + gradeCls;
+    titleScoreSub.textContent = kw
+      ? '글자수 30점 · 키워드 앞배치 40점 · 특수문자·낚시성 30점 기준'
+      : '메인 키워드를 입력하면 앞배치 40점까지 반영돼요.';
+  }
+  titleInput.addEventListener('input', updateTitle);
+  titleKw.addEventListener('input', updateTitle);
+
+  /* ================= init ================= */
+  updateCheck();
+  updateSaturation();
+  updateTitle();
+})();
+</script>
+</body>
+</html>
