@@ -711,8 +711,9 @@
       var state, note;
       if(count === 0){ state = 'bad'; note = '본문에 없어요'; }
       else if(count <= 2){ state = 'warn'; note = '조금 부족해요 (3~4회 권장)'; }
-      else if(count <= 5){ state = 'good'; note = '적정 반복이에요'; }
-      else { state = 'warn'; note = '반복이 많아요 (3~4회 권장)'; }
+      else if(count >= 6){ state = 'warn'; note = '반복이 많아요 (3~4회 권장)'; }
+      else if(density > 5){ state = 'warn'; note = '밀도가 조금 높아요 (1~3% 권장)'; }
+      else { state = 'good'; note = '적정 반복이에요'; }
 
       var row = el('div', 'kw-row');
       var left = el('div', 'kw-left');
