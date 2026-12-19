@@ -292,6 +292,22 @@
       transform: scale(0.99);
     }
 
+    .cta-coupang {
+      background: #e52528;
+    }
+
+    .cta-coupang:hover {
+      background: #c81e21;
+    }
+
+    .card-disclosure {
+      margin: -8px 0 0;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
     .empty {
       text-align: center;
       padding: 40px 16px;
@@ -358,6 +374,10 @@
     <footer class="footer">
       <p style="margin: 0 0 6px;">
         이 페이지의 상품 링크는 토스쇼핑 쉐어링크 활동의 일환으로,<br />
+        이에 따른 일정액의 수수료를 제공받습니다.
+      </p>
+      <p style="margin: 0 0 6px;">
+        이 포스팅은 쿠팡 파트너스 활동의 일환으로,<br />
         이에 따른 일정액의 수수료를 제공받습니다.
       </p>
       <a href="https://www.threads.com/@_seonggwon86_" target="_blank" rel="noopener noreferrer">@_seonggwon86_ 스레드 보러가기 →</a>
@@ -428,9 +448,10 @@
                 ${item.meta ? `<p class="card-meta">${escapeHtml(item.meta)}</p>` : ""}
               </div>
             </div>
-            <a class="cta" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-              토스쇼핑에서 특가 확인하기 →
+            <a class="cta${item.store === "coupang" ? " cta-coupang" : ""}" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
+              ${item.store === "coupang" ? "쿠팡에서 특가 확인하기 →" : "토스쇼핑에서 특가 확인하기 →"}
             </a>
+            ${item.store === "coupang" ? `<p class="card-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>` : ""}
           </article>
         `
         )
